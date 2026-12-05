@@ -15,25 +15,25 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    .card-surface {
+    .panel {
       background: #131722;
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .section-divider {
+    .sep {
       height: 1px;
       background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.35), transparent);
     }
   </style>
 </head>
 <body class="min-h-screen bg-[#0b0e14] text-zinc-100 antialiased">
-  <div id="app" class="max-w-3xl mx-auto px-4 py-6"></div>
+  <div id="app" class="max-w-3xl mx-auto px-4 py-6 space-y-6"></div>
 
   <script>
-    const PLANTS_KEY = 'mini_cactus_yuan_plants_v2';
-    const CLIMATE_KEY = 'mini_cactus_yuan_climate_v2';
+    const KEY_PLANTS = 'mcy_today_plants_v3';
+    const KEY_CLIMATE = 'mcy_climate_zone_v3';
 
-    const SPECIES = [
+    const CATALOG = [
       {
         id: 'crassula',
         name: 'Толстянка (Крассула)',
@@ -41,7 +41,7 @@
         category: 'Суккуленты',
         intervalDays: 7,
         zones: ['temperate_warm', 'temperate_continental'],
-        care: 'Полив после просушки верхнего слоя, яркий свет, зимой прохлада.'
+        desc: 'Плотные мясистые листья, любит свет и полив после просушки верхнего слоя.'
       },
       {
         id: 'echinopsis',
@@ -50,7 +50,7 @@
         category: 'Кактусы',
         intervalDays: 7,
         zones: ['temperate_continental', 'temperate_warm'],
-        care: 'Летом полив с просушкой грунта, зимой — редкий полив и свет.'
+        desc: 'Классический кактус: в сезон роста полив после просушки, зимой прохлада.'
       },
       {
         id: 'mammillaria',
@@ -59,7 +59,7 @@
         category: 'Кактусы',
         intervalDays: 8,
         zones: ['temperate_continental', 'arid'],
-        care: 'Не терпит застоя влаги, нужен рыхлый грунт и просушка.'
+        desc: 'Компактный кактус, важен рыхлый грунт и отсутствие застоя воды.'
       },
       {
         id: 'opuntia',
@@ -68,7 +68,7 @@
         category: 'Кактусы',
         intervalDays: 10,
         zones: ['arid', 'cold', 'temperate_continental'],
-        care: 'Редкий, но глубокий полив после полной просушки, максимум солнца.'
+        desc: 'Выносливый вид, переносит редкий глубокий полив после полной просушки.'
       },
       {
         id: 'echeveria',
@@ -77,7 +77,7 @@
         category: 'Суккуленты',
         intervalDays: 6,
         zones: ['temperate_warm', 'arid'],
-        care: 'Полив по просушке, воду в центр розетки не лить.'
+        desc: 'Розетка любит яркий свет и полив под корень без попадания воды в центр.'
       },
       {
         id: 'sedum',
@@ -86,7 +86,7 @@
         category: 'Зимостойкие',
         intervalDays: 6,
         zones: ['cold', 'temperate_continental'],
-        care: 'Выносливый вид, в холоде грунт не должен быть сырым.'
+        desc: 'Устойчив к прохладе, важно не держать корни в мокрой почве в холода.'
       },
       {
         id: 'sempervivum',
@@ -95,7 +95,7 @@
         category: 'Зимостойкие',
         intervalDays: 7,
         zones: ['cold', 'temperate_continental'],
-        care: 'Хорошо переносит прохладу, важен хороший дренаж.'
+        desc: 'Неприхотливая розетка, хорошо переносит перепады температур и дренаж.'
       },
       {
         id: 'agave',
@@ -104,7 +104,7 @@
         category: 'Суккуленты',
         intervalDays: 10,
         zones: ['arid', 'temperate_warm'],
-        care: 'Сухой воздух, яркое освещение и редкий полив.'
+        desc: 'Любит сухой воздух, много солнца и редкий полив с просушкой.'
       }
     ];
 
@@ -113,34 +113,34 @@
         id: 'cold',
         title: 'Холодный климат',
         short: 'Холодный',
-        info: 'Короткое лето и долгая холодная зима: грунт сохнет медленнее, важен дренаж и аккуратный зимний полив.',
-        extra: 'В холоде легче залить корни, чем засушить. При прохладной зимовке полив сильно сокращают.'
+        desc: 'Короткое лето и долгая холодная зима: грунт сохнет медленнее, важен хороший дренаж и аккуратный полив.',
+        extra: 'В холоде легче залить корни, чем засушить. При прохладном содержании полив сокращают.'
       },
       temperate_warm: {
         id: 'temperate_warm',
         title: 'Умеренно-тёплый климат',
         short: 'Умеренно-тёплый',
-        info: 'Мягкая зима и тёплый сезон: умеренный полив после просушки субстрата и хороший свет.',
-        extra: 'Следи за просыханием грунта в пасмурные дни и не заливай розетки сверху.'
+        desc: 'Мягкая зима и тёплый сезон: умеренный полив после просушки субстрата и яркий свет.',
+        extra: 'В пасмурные недели проверяй просушку глубже и не заливай розетки.'
       },
       temperate_continental: {
         id: 'temperate_continental',
         title: 'Умеренно-континентальный климат',
         short: 'Умеренно-континентальный',
-        info: 'Заметная смена сезонов и перепады температур: летом полив по просушке, зимой — реже и с досветкой.',
-        extra: 'Отлично подходит для большинства домашних кактусов и суккулентов при рыхлом грунте.'
+        desc: 'Выраженные сезоны и перепады температур: летом полив по просушке, зимой реже и с хорошим светом.',
+        extra: 'Подходит для большинства домашних кактусов и суккулентов при рыхлом грунте.'
       },
       arid: {
         id: 'arid',
         title: 'Засушливый / полузасушливый климат',
         short: 'Засушливый',
-        info: 'Много солнца и сухой воздух: полив редкий, но глубокий только после полной просушки кома.',
-        extra: 'Главное правило — воздушный субстрат без застоя воды в поддоне.'
+        desc: 'Много солнца и сухой воздух: полив редкий, но глубокий только после полной просушки кома.',
+        extra: 'Главное правило — воздухопроницаемый грунт и никаких луж в поддоне.'
       }
     };
 
-    function esc(v) {
-      return String(v ?? '')
+    function esc(str) {
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;')
@@ -148,62 +148,62 @@
         .replace(/>/g, '&gt;');
     }
 
-    function daysAgo(iso) {
+    function daysPassed(iso) {
       if (!iso) return 999;
       return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000));
     }
 
-    function defaultPlants() {
+    function initTodayPlants() {
       const now = Date.now();
-      const day = 86400000;
+      const d = 86400000;
       return [
         {
-          id: 'p_1',
-          name: 'Юань на подоконнике',
+          id: 't1',
+          name: 'Юань у окна',
           speciesId: 'crassula',
           speciesName: 'Толстянка (Крассула)',
           intervalDays: 7,
-          lastWateredAt: new Date(now - 8 * day).toISOString()
+          lastWateredAt: new Date(now - 8 * d).toISOString()
         },
         {
-          id: 'p_2',
-          name: 'Кактус у окна',
+          id: 't2',
+          name: 'Кактус на столе',
           speciesId: 'echinopsis',
           speciesName: 'Эхинопсис',
           intervalDays: 7,
-          lastWateredAt: new Date(now - 2 * day).toISOString()
+          lastWateredAt: new Date(now - 2 * d).toISOString()
         },
         {
-          id: 'p_3',
-          name: 'Малыш в углу',
+          id: 't3',
+          name: 'Маммиллярия у полки',
           speciesId: 'mammillaria',
           speciesName: 'Маммиллярия',
           intervalDays: 8,
-          lastWateredAt: new Date(now - 9 * day).toISOString()
+          lastWateredAt: new Date(now - 9 * d).toISOString()
         }
       ];
     }
 
     function loadPlants() {
       try {
-        const raw = localStorage.getItem(PLANTS_KEY);
+        const raw = localStorage.getItem(KEY_PLANTS);
         const parsed = raw ? JSON.parse(raw) : null;
-        return Array.isArray(parsed) && parsed.length ? parsed : defaultPlants();
+        return Array.isArray(parsed) && parsed.length ? parsed : initTodayPlants();
       } catch (_) {
-        return defaultPlants();
+        return initTodayPlants();
       }
     }
 
     function savePlants() {
       try {
-        localStorage.setItem(PLANTS_KEY, JSON.stringify(state.plants));
+        localStorage.setItem(KEY_PLANTS, JSON.stringify(state.todayPlants));
       } catch (_) {}
     }
 
     function loadClimate() {
       try {
-        const c = localStorage.getItem(CLIMATE_KEY);
-        return c && ZONES[c] ? c : null;
+        const v = localStorage.getItem(KEY_CLIMATE);
+        return v && ZONES[v] ? v : null;
       } catch (_) {
         return null;
       }
@@ -211,33 +211,32 @@
 
     function saveClimate(zoneId) {
       try {
-        if (zoneId && ZONES[zoneId]) localStorage.setItem(CLIMATE_KEY, zoneId);
+        if (zoneId && ZONES[zoneId]) localStorage.setItem(KEY_CLIMATE, zoneId);
       } catch (_) {}
     }
 
-    const initialClimate = loadClimate();
+    const savedZone = loadClimate();
 
     const state = {
-      plants: loadPlants(),
-      waterFilter: 'all', // 'all' | 'need' | 'done'
+      todayPlants: loadPlants(),
+      todayTab: 'all', // 'all' | 'need' | 'done'
       catalogSearch: '',
       catalogCategory: 'Все',
-      onlyClimateMatch: false,
-      advisorScreen: initialClimate ? 'result' : 'intro', // 'intro' | 'zones' | 'ask' | 'result'
-      climate: initialClimate,
-      showExtraInfo: true
+      onlySuitable: false,
+      climateZone: savedZone,
+      climateStage: savedZone ? 'picked' : 'welcome', // 'welcome' | 'zones' | 'pick' | 'picked'
+      showExtra: true
     };
 
-    function isPlantSuitable(plant) {
-      if (!state.climate) return false;
-      const sp = SPECIES.find((s) => s.id === plant.speciesId);
-      if (!sp) return false;
-      return sp.zones.includes(state.climate);
+    function isSuitableSpecies(sp) {
+      if (!state.climateZone) return false;
+      return sp.zones.includes(state.climateZone);
     }
 
-    function isSpeciesSuitable(sp) {
-      if (!state.climate) return false;
-      return sp.zones.includes(state.climate);
+    function isSuitableTodayPlant(plant) {
+      if (!state.climateZone) return false;
+      const sp = CATALOG.find((c) => c.id === plant.speciesId);
+      return sp ? sp.zones.includes(state.climateZone) : false;
     }
 
     function handleCatalogSearch(el) {
@@ -254,42 +253,42 @@
       }
     }
 
-    function setWaterFilter(f) {
-      state.waterFilter = f;
+    function setTodayTab(tab) {
+      state.todayTab = tab;
       render();
     }
 
-    function markWatered(id) {
-      state.plants = state.plants.map((p) =>
+    function waterPlant(id) {
+      state.todayPlants = state.todayPlants.map((p) =>
         p.id === id ? { ...p, lastWateredAt: new Date().toISOString() } : p
       );
       savePlants();
       render();
     }
 
-    function markNeedsWater(id) {
-      state.plants = state.plants.map((p) =>
+    function unwaterPlant(id) {
+      state.todayPlants = state.todayPlants.map((p) =>
         p.id === id ? { ...p, lastWateredAt: new Date(Date.now() - 10 * 86400000).toISOString() } : p
       );
       savePlants();
       render();
     }
 
-    function deletePlant(id) {
-      state.plants = state.plants.filter((p) => p.id !== id);
+    function removeTodayPlant(id) {
+      state.todayPlants = state.todayPlants.filter((p) => p.id !== id);
       savePlants();
       render();
     }
 
-    function addPlant(e) {
+    function addTodayPlant(e) {
       e.preventDefault();
-      const form = e.target;
-      const name = (form.name.value || '').trim();
+      const f = e.target;
+      const name = (f.name.value || '').trim();
       if (!name) return;
-      const sp = SPECIES.find((s) => s.id === form.species.value) || SPECIES[0];
-      const intervalDays = Math.max(1, Math.min(60, parseInt(form.interval.value, 10) || sp.intervalDays));
-      state.plants.unshift({
-        id: 'p_' + Date.now(),
+      const sp = CATALOG.find((c) => c.id === f.species.value) || CATALOG[0];
+      const intervalDays = Math.max(1, Math.min(60, parseInt(f.interval.value, 10) || sp.intervalDays));
+      state.todayPlants.unshift({
+        id: 't_' + Date.now(),
         name,
         speciesId: sp.id,
         speciesName: sp.name,
@@ -300,12 +299,12 @@
       render();
     }
 
-    function addFromSpecies(speciesId) {
-      const sp = SPECIES.find((s) => s.id === speciesId);
+    function addCatalogToToday(speciesId) {
+      const sp = CATALOG.find((c) => c.id === speciesId);
       if (!sp) return;
-      state.plants.unshift({
-        id: 'p_' + Date.now(),
-        name: `${sp.name} #${state.plants.length + 1}`,
+      state.todayPlants.unshift({
+        id: 't_' + Date.now(),
+        name: `${sp.name} #${state.todayPlants.length + 1}`,
         speciesId: sp.id,
         speciesName: sp.name,
         intervalDays: sp.intervalDays,
@@ -320,129 +319,137 @@
       render();
     }
 
-    function toggleOnlyClimateMatch() {
-      state.onlyClimateMatch = !state.onlyClimateMatch;
+    function toggleOnlySuitable() {
+      state.onlySuitable = !state.onlySuitable;
       render();
     }
 
-    function goAdvisor(screen, zoneId = null) {
-      state.advisorScreen = screen;
+    function setClimateStage(stage, zoneId = null) {
+      state.climateStage = stage;
       if (zoneId && ZONES[zoneId]) {
-        state.climate = zoneId;
+        state.climateZone = zoneId;
         saveClimate(zoneId);
       }
       render();
     }
 
-    function toggleExtraInfo() {
-      state.showExtraInfo = !state.showExtraInfo;
+    function toggleExtra() {
+      state.showExtra = !state.showExtra;
       render();
     }
 
-    function renderWaterTracker() {
-      const list = state.plants.map((p) => {
-        const passed = daysAgo(p.lastWateredAt);
-        const need = passed >= p.intervalDays;
-        const suitable = isPlantSuitable(p);
-        return { ...p, passed, need, suitable };
+    function renderTodaySection() {
+      const enriched = state.todayPlants.map((p) => {
+        const ago = daysPassed(p.lastWateredAt);
+        const need = ago >= p.intervalDays;
+        const suitable = isSuitableTodayPlant(p);
+        return { ...p, ago, need, suitable };
       });
 
-      const needTotal = list.filter((p) => p.need).length;
-      const shown = list.filter((p) => {
-        if (state.waterFilter === 'need') return p.need;
-        if (state.waterFilter === 'done') return !p.need;
+      const needCount = enriched.filter((p) => p.need).length;
+      const visible = enriched.filter((p) => {
+        if (state.todayTab === 'need') return p.need;
+        if (state.todayTab === 'done') return !p.need;
         return true;
       });
 
-      const speciesOpts = SPECIES
-        .map((s) => `<option value="${esc(s.id)}">${esc(s.name)} (${s.intervalDays} дн.)</option>`)
+      const options = CATALOG
+        .map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${c.intervalDays} дн.)</option>`)
         .join('');
 
-      const cards = shown.length
-        ? shown
+      const cards = visible.length
+        ? visible
             .map((p) => {
-              const statusPill = p.need
-                ? `<span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">Не полито · ${p.passed} дн.</span>`
-                : `<span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Полито · ${p.passed}/${p.intervalDays} дн.</span>`;
+              const stateBadge = p.need
+                ? `<span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">Нужен полив · ${p.ago} дн.</span>`
+                : `<span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Полито · ${p.ago}/${p.intervalDays} дн.</span>`;
 
-              const climatePill = p.suitable
-                ? `<span class="text-xs px-2.5 py-0.5 rounded-full bg-[#a78bfa]/15 text-[#c4b5fd] border border-[#a78bfa]/35">Подходит по климату</span>`
+              const fitBadge = p.suitable
+                ? `<span class="text-xs px-2.5 py-1 rounded-full bg-[#a78bfa]/15 text-[#c4b5fd] border border-[#a78bfa]/40">Подходит по климату</span>`
                 : '';
 
               return `
-                <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div class="space-y-1.5">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="font-semibold text-sm text-white">${esc(p.name)}</span>
-                      <span class="text-xs text-zinc-400">${esc(p.speciesName)}</span>
+                <div class="rounded-2xl bg-[#0e121b] border border-white/10 p-4 space-y-3">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <div class="text-base font-semibold text-white">${esc(p.name)}</div>
+                      <div class="text-xs text-zinc-400 mt-0.5">${esc(p.speciesName)} · каждые ${p.intervalDays} дн.</div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                      ${statusPill}
-                      ${climatePill}
-                    </div>
+                    <button type="button" onclick="removeTodayPlant('${esc(p.id)}')"
+                      class="text-xs px-2 py-1 rounded-lg bg-white/5 text-zinc-400 hover:text-rose-300 transition">
+                      ✕
+                    </button>
                   </div>
-                  <div class="flex items-center gap-2">
-                    <button type="button" onclick="markWatered('${esc(p.id)}')"
-                      class="px-3 py-2 rounded-xl bg-[#a78bfa] text-zinc-950 text-xs font-semibold hover:opacity-95 transition">
-                      Полил
+
+                  <div class="flex flex-wrap items-center gap-2">
+                    ${stateBadge}
+                    ${fitBadge}
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <button type="button" onclick="waterPlant('${esc(p.id)}')"
+                      class="px-3.5 py-2 rounded-xl bg-[#a78bfa] text-zinc-950 text-xs font-semibold hover:opacity-95 transition">
+                      Отметить полив
                     </button>
                     ${
                       !p.need
-                        ? `<button type="button" onclick="markNeedsWater('${esc(p.id)}')"
-                            class="px-3 py-2 rounded-xl bg-white/5 text-zinc-300 text-xs hover:bg-white/10 transition">
-                            Не полил
+                        ? `<button type="button" onclick="unwaterPlant('${esc(p.id)}')"
+                            class="px-3.5 py-2 rounded-xl bg-white/5 text-zinc-300 text-xs hover:bg-white/10 transition">
+                            Сбросить отметку
                           </button>`
                         : ''
                     }
-                    <button type="button" onclick="deletePlant('${esc(p.id)}')"
-                      class="px-2.5 py-2 rounded-xl bg-white/5 text-zinc-400 hover:text-rose-300 text-xs transition">
-                      ✕
-                    </button>
                   </div>
                 </div>
               `;
             })
             .join('')
-        : `<div class="rounded-2xl bg-white/[0.03] border border-white/10 p-4 text-xs text-zinc-400">Здесь пока пусто.</div>`;
+        : `<div class="rounded-2xl bg-[#0e121b] border border-white/10 p-4 text-sm text-zinc-400">В этом списке пока нет растений.</div>`;
 
       return `
-        <section class="card-surface rounded-3xl p-4 sm:p-5 space-y-4">
-          <div class="flex items-center justify-between gap-2">
+        <section id="section-today" class="panel rounded-3xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-xs text-[#a78bfa] font-medium">Учёт полива</div>
-              <h2 class="text-lg font-semibold text-white">Полил / не полил</h2>
+              <span class="text-xs uppercase tracking-wider text-[#a78bfa] font-semibold">Главный раздел</span>
+              <h2 class="text-xl font-bold text-white">Сегодня</h2>
             </div>
-            <span class="text-xs px-3 py-1 rounded-full bg-white/5 text-zinc-300">
-              Нужно полить: <strong class="text-white">${needTotal}</strong>
-            </span>
+            <div class="text-xs px-3 py-1.5 rounded-full bg-white/5 text-zinc-200">
+              Ждут полива: <strong class="text-[#a78bfa]">${needCount}</strong> из ${enriched.length}
+            </div>
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="setWaterFilter('all')"
-              class="px-3 py-1.5 rounded-xl text-xs font-medium ${state.waterFilter === 'all' ? 'bg-[#a78bfa] text-zinc-950' : 'bg-white/5 text-zinc-300 hover:bg-white/10'}">
-              Все (${list.length})
+            <button type="button" onclick="setTodayTab('all')"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-medium transition ${
+                state.todayTab === 'all' ? 'bg-[#a78bfa] text-zinc-950' : 'bg-white/5 text-zinc-300 hover:bg-white/10'
+              }">
+              Все (${enriched.length})
             </button>
-            <button type="button" onclick="setWaterFilter('need')"
-              class="px-3 py-1.5 rounded-xl text-xs font-medium ${state.waterFilter === 'need' ? 'bg-[#a78bfa] text-zinc-950' : 'bg-white/5 text-zinc-300 hover:bg-white/10'}">
-              Не полито (${needTotal})
+            <button type="button" onclick="setTodayTab('need')"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-medium transition ${
+                state.todayTab === 'need' ? 'bg-[#a78bfa] text-zinc-950' : 'bg-white/5 text-zinc-300 hover:bg-white/10'
+              }">
+              Пора полить (${needCount})
             </button>
-            <button type="button" onclick="setWaterFilter('done')"
-              class="px-3 py-1.5 rounded-xl text-xs font-medium ${state.waterFilter === 'done' ? 'bg-[#a78bfa] text-zinc-950' : 'bg-white/5 text-zinc-300 hover:bg-white/10'}">
-              Полито (${list.length - needTotal})
+            <button type="button" onclick="setTodayTab('done')"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-medium transition ${
+                state.todayTab === 'done' ? 'bg-[#a78bfa] text-zinc-950' : 'bg-white/5 text-zinc-300 hover:bg-white/10'
+              }">
+              Уже полито (${enriched.length - needCount})
             </button>
           </div>
 
-          <div class="space-y-2.5">${cards}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${cards}</div>
 
-          <form onsubmit="addPlant(event)" class="pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-12 gap-2">
-            <input type="text" name="name" required placeholder="Название растения..."
-              class="sm:col-span-5 min-h-[42px] px-3.5 rounded-xl bg-[#0d1018] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#a78bfa]" />
+          <form onsubmit="addTodayPlant(event)" class="pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input type="text" name="name" required placeholder="Название своего растения..."
+              class="sm:col-span-5 min-h-[42px] px-3.5 rounded-xl bg-[#0e121b] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#a78bfa]" />
             <select name="species"
-              class="sm:col-span-4 min-h-[42px] px-3 rounded-xl bg-[#0d1018] border border-white/10 text-sm text-white focus:outline-none focus:border-[#a78bfa]">
-              ${speciesOpts}
+              class="sm:col-span-4 min-h-[42px] px-3 rounded-xl bg-[#0e121b] border border-white/10 text-sm text-white focus:outline-none focus:border-[#a78bfa]">
+              ${options}
             </select>
             <input type="number" name="interval" min="1" max="60" value="7"
-              class="sm:col-span-1 min-h-[42px] px-2 rounded-xl bg-[#0d1018] border border-white/10 text-sm text-center text-white focus:outline-none focus:border-[#a78bfa]" />
+              class="sm:col-span-1 min-h-[42px] px-2 rounded-xl bg-[#0e121b] border border-white/10 text-sm text-center text-white focus:outline-none focus:border-[#a78bfa]" />
             <button type="submit"
               class="sm:col-span-2 min-h-[42px] px-3 rounded-xl bg-[#a78bfa] text-zinc-950 text-xs font-semibold hover:opacity-95 transition">
               Добавить
@@ -452,155 +459,26 @@
       `;
     }
 
-    function renderClimateSection() {
-      const s = state.advisorScreen;
-
-      if (s === 'zones') {
-        const cards = Object.values(ZONES)
-          .map(
-            (z) => `
-              <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-3 space-y-1">
-                <div class="text-sm font-semibold text-white">${esc(z.title)}</div>
-                <div class="text-xs text-zinc-400 leading-relaxed">${esc(z.info)}</div>
-              </div>
-            `
-          )
-          .join('');
-
-        return `
-          <section class="card-surface rounded-3xl p-4 sm:p-5 space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <div class="text-xs text-[#a78bfa] font-medium">Новый раздел · Климатические зоны</div>
-                <h2 class="text-lg font-semibold text-white">Какие бывают зоны</h2>
-              </div>
-              <button type="button" onclick="goAdvisor('intro')" class="text-xs text-zinc-400 hover:text-white">Назад</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${cards}</div>
-            <div class="flex gap-2">
-              <button type="button" onclick="goAdvisor('ask')"
-                class="px-4 py-2.5 rounded-xl bg-[#a78bfa] text-zinc-950 text-xs font-semibold hover:opacity-95 transition">
-                Выбрать свой климат
-              </button>
-            </div>
-          </section>
-        `;
-      }
-
-      if (s === 'ask') {
-        const opts = Object.values(ZONES)
-          .map(
-            (z) => `
-              <button type="button" onclick="goAdvisor('result', '${z.id}')"
-                class="text-left rounded-2xl bg-white/[0.03] hover:bg-[#a78bfa]/15 border border-white/10 hover:border-[#a78bfa]/50 p-3.5 transition space-y-1">
-                <div class="text-sm font-semibold text-white">${esc(z.title)}</div>
-                <div class="text-xs text-zinc-400 leading-relaxed">${esc(z.info)}</div>
-              </button>
-            `
-          )
-          .join('');
-
-        return `
-          <section class="card-surface rounded-3xl p-4 sm:p-5 space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <div class="text-xs text-[#a78bfa] font-medium">Новый раздел · Вопрос о климате</div>
-                <h2 class="text-lg font-semibold text-white">Какой у тебя климат?</h2>
-              </div>
-              <button type="button" onclick="goAdvisor('zones')" class="text-xs text-zinc-400 hover:text-white">Зоны</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${opts}</div>
-          </section>
-        `;
-      }
-
-      if (s === 'result') {
-        const zone = ZONES[state.climate] || ZONES.temperate_continental;
-        const matched = SPECIES.filter((sp) => sp.zones.includes(zone.id));
-
-        return `
-          <section class="card-surface rounded-3xl p-4 sm:p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div class="text-xs text-[#a78bfa] font-medium">Новый раздел · Выбранный климат</div>
-                <h2 class="text-lg font-semibold text-white">${esc(zone.title)}</h2>
-              </div>
-              <button type="button" onclick="goAdvisor('ask')"
-                class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-zinc-200 transition">
-                Изменить выбор
-              </button>
-            </div>
-
-            <p class="text-sm text-zinc-300 leading-relaxed">${esc(zone.info)}</p>
-
-            <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-3 space-y-2">
-              <button type="button" onclick="toggleExtraInfo()"
-                class="text-xs font-semibold text-[#c4b5fd] hover:underline">
-                ${state.showExtraInfo ? 'Скрыть доп. информацию' : 'Показать доп. информацию'}
-              </button>
-              ${state.showExtraInfo ? `<p class="text-xs text-zinc-400 leading-relaxed">${esc(zone.extra)}</p>` : ''}
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <span class="text-xs text-zinc-400">
-                К растениям и видам добавлен бейдж <strong class="text-[#c4b5fd]">Подходит по климату</strong> (${matched.length} видов)
-              </span>
-              <button type="button" onclick="toggleOnlyClimateMatch()"
-                class="px-3 py-1.5 rounded-xl text-xs font-medium transition ${
-                  state.onlyClimateMatch
-                    ? 'bg-[#a78bfa] text-zinc-950'
-                    : 'bg-white/5 text-zinc-200 hover:bg-white/10'
-                }">
-                ${state.onlyClimateMatch ? 'Показаны только подходящие' : 'Фильтровать каталог по климату'}
-              </button>
-            </div>
-          </section>
-        `;
-      }
-
-      return `
-        <section class="card-surface rounded-3xl p-4 sm:p-5 space-y-3.5">
-          <div>
-            <div class="text-xs text-[#a78bfa] font-medium">Новый раздел · Подбор по климату</div>
-            <h2 class="text-lg font-semibold text-white">Привет! Подберём варианты под твой климат</h2>
-          </div>
-          <p class="text-sm text-zinc-300 leading-relaxed">
-            Сначала посмотрим на климатические зоны, потом выберем твой вариант — и к подходящим растениям и видам добавятся отметки.
-          </p>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="goAdvisor('zones')"
-              class="px-4 py-2.5 rounded-xl bg-[#a78bfa] text-zinc-950 text-xs font-semibold hover:opacity-95 transition">
-              Посмотреть зоны
-            </button>
-            <button type="button" onclick="goAdvisor('ask')"
-              class="px-4 py-2.5 rounded-xl bg-white/5 text-zinc-200 text-xs hover:bg-white/10 transition">
-              Сразу выбрать климат
-            </button>
-          </div>
-        </section>
-      `;
-    }
-
-    function renderCatalog() {
+    function renderCatalogSection() {
       const cats = ['Все', 'Кактусы', 'Суккуленты', 'Зимостойкие'];
       const q = state.catalogSearch.trim().toLowerCase();
 
-      const items = SPECIES.filter((sp) => {
+      const filtered = CATALOG.filter((sp) => {
         const catOk = state.catalogCategory === 'Все' || sp.category === state.catalogCategory;
         const qOk =
           !q ||
           sp.name.toLowerCase().includes(q) ||
           sp.latin.toLowerCase().includes(q) ||
           sp.category.toLowerCase().includes(q);
-        const climateOk = !state.onlyClimateMatch || isSpeciesSuitable(sp);
-        return catOk && qOk && climateOk;
+        const fitOk = !state.onlySuitable || isSuitableSpecies(sp);
+        return catOk && qOk && fitOk;
       });
 
-      const catBtns = cats
+      const catButtons = cats
         .map(
           (c) => `
             <button type="button" onclick="setCatalogCategory('${esc(c)}')"
-              class="px-3 py-1.5 rounded-xl text-xs font-medium transition ${
+              class="px-3.5 py-1.5 rounded-xl text-xs font-medium transition ${
                 state.catalogCategory === c
                   ? 'bg-[#a78bfa] text-zinc-950'
                   : 'bg-white/5 text-zinc-300 hover:bg-white/10'
@@ -609,91 +487,227 @@
         )
         .join('');
 
-      const rows = items.length
-        ? items
+      const listHtml = filtered.length
+        ? filtered
             .map((sp) => {
-              const badge = isSpeciesSuitable(sp)
-                ? `<span class="text-xs px-2.5 py-0.5 rounded-full bg-[#a78bfa]/15 text-[#c4b5fd] border border-[#a78bfa]/35">Подходит по климату</span>`
+              const suitableBadge = isSuitableSpecies(sp)
+                ? `<span class="text-xs px-2.5 py-1 rounded-full bg-[#a78bfa]/15 text-[#c4b5fd] border border-[#a78bfa]/40">Подходит по климату</span>`
                 : '';
 
               return `
-                <div class="rounded-2xl bg-white/[0.03] border border-white/10 p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div class="space-y-1">
+                <div class="rounded-2xl bg-[#0e121b] border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div class="space-y-1.5">
                     <div class="flex flex-wrap items-center gap-2">
-                      <span class="text-sm font-semibold text-white">${esc(sp.name)}</span>
+                      <span class="text-base font-semibold text-white">${esc(sp.name)}</span>
                       <span class="text-xs text-zinc-400 italic">${esc(sp.latin)}</span>
-                      ${badge}
+                      ${suitableBadge}
                     </div>
-                    <p class="text-xs text-zinc-400 leading-relaxed">${esc(sp.care)}</p>
+                    <p class="text-xs text-zinc-400 leading-relaxed">${esc(sp.desc)}</p>
                   </div>
-                  <button type="button" onclick="addFromSpecies('${esc(sp.id)}')"
-                    class="shrink-0 px-3 py-2 rounded-xl bg-white/10 hover:bg-[#a78bfa] hover:text-zinc-950 text-xs font-medium text-zinc-200 transition">
-                    + В полив (${sp.intervalDays} дн.)
+                  <button type="button" onclick="addCatalogToToday('${esc(sp.id)}')"
+                    class="shrink-0 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-[#a78bfa] hover:text-zinc-950 text-xs font-semibold text-zinc-100 transition">
+                    + В «Сегодня» (${sp.intervalDays} дн.)
                   </button>
                 </div>
               `;
             })
             .join('')
-        : `<div class="rounded-2xl bg-white/[0.03] border border-white/10 p-4 text-xs text-zinc-400">Ничего не найдено.</div>`;
+        : `<div class="rounded-2xl bg-[#0e121b] border border-white/10 p-4 text-sm text-zinc-400">По запросу ничего не найдено.</div>`;
 
       return `
-        <section class="card-surface rounded-3xl p-4 sm:p-5 space-y-4">
+        <section id="section-catalog" class="panel rounded-3xl p-4 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-xs text-[#a78bfa] font-medium">Виды и растения</div>
-              <h2 class="text-lg font-semibold text-white">Каталог</h2>
+              <span class="text-xs uppercase tracking-wider text-[#a78bfa] font-semibold">Главный раздел</span>
+              <h2 class="text-xl font-bold text-white">Каталог</h2>
             </div>
             ${
-              state.climate
-                ? `<button type="button" onclick="toggleOnlyClimateMatch()"
-                    class="px-3 py-1.5 rounded-xl text-xs font-medium transition ${
-                      state.onlyClimateMatch
+              state.climateZone
+                ? `<button type="button" onclick="toggleOnlySuitable()"
+                    class="px-3.5 py-1.5 rounded-xl text-xs font-medium transition ${
+                      state.onlySuitable
                         ? 'bg-[#a78bfa] text-zinc-950'
                         : 'bg-white/5 text-zinc-300 hover:bg-white/10'
                     }">
-                    ${state.onlyClimateMatch ? 'Только по климату: ВКЛ' : 'Только по климату: ВЫКЛ'}
+                    ${state.onlySuitable ? 'Только подходящие по климату: ВКЛ' : 'Только подходящие по климату: ВЫКЛ'}
                   </button>`
                 : ''
             }
           </div>
 
-          <div class="relative">
-            <input id="catalog-search-input" type="text"
-              value="${esc(state.catalogSearch)}" oninput="handleCatalogSearch(this)"
-              placeholder="Поиск среди ${SPECIES.length} видов..."
-              class="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-[#0d1018] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#a78bfa]" />
-            <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"
-              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-            </svg>
+          <div class="flex gap-2">
+            <div class="relative flex-1">
+              <input id="catalog-search-input" type="text"
+                value="${esc(state.catalogSearch)}" oninput="handleCatalogSearch(this)"
+                placeholder="Поиск среди ${CATALOG.length} видов..."
+                class="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-[#0e121b] border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#a78bfa]" />
+              <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+            </div>
           </div>
 
-          <div class="flex flex-wrap gap-2">${catBtns}</div>
+          <div class="flex flex-wrap gap-2">${catButtons}</div>
 
-          <div class="space-y-2.5">${rows}</div>
+          <div class="space-y-3">${listHtml}</div>
+        </section>
+      `;
+    }
+
+    function renderBottomClimateSection() {
+      const stage = state.climateStage;
+
+      if (stage === 'zones') {
+        const zoneCards = Object.values(ZONES)
+          .map(
+            (z) => `
+              <div class="rounded-2xl bg-[#0e121b] border border-white/10 p-4 space-y-1.5">
+                <div class="text-sm font-semibold text-white">${esc(z.title)}</div>
+                <p class="text-xs text-zinc-400 leading-relaxed">${esc(z.desc)}</p>
+              </div>
+            `
+          )
+          .join('');
+
+        return `
+          <section id="section-climate" class="panel rounded-3xl p-4 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs uppercase tracking-wider text-[#a78bfa] font-semibold">Раздел внизу · Шаг 1</span>
+                <h2 class="text-lg font-bold text-white">Объяснение климатических зон</h2>
+              </div>
+              <button type="button" onclick="setClimateStage('welcome')"
+                class="text-xs text-zinc-400 hover:text-white">← Приветствие</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${zoneCards}</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="setClimateStage('pick')"
+                class="px-4 py-2.5 rounded-xl bg-[#a78bfa] text-zinc-950 text-xs font-semibold hover:opacity-95 transition">
+                Перейти к выбору климата
+              </button>
+            </div>
+          </section>
+        `;
+      }
+
+      if (stage === 'pick') {
+        const choiceCards = Object.values(ZONES)
+          .map(
+            (z) => `
+              <button type="button" onclick="setClimateStage('picked', '${z.id}')"
+                class="text-left rounded-2xl bg-[#0e121b] hover:bg-[#a78bfa]/15 border border-white/10 hover:border-[#a78bfa]/50 p-4 transition space-y-1.5">
+                <div class="text-sm font-semibold text-white">${esc(z.title)}</div>
+                <p class="text-xs text-zinc-400 leading-relaxed">${esc(z.desc)}</p>
+              </button>
+            `
+          )
+          .join('');
+
+        return `
+          <section id="section-climate" class="panel rounded-3xl p-4 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs uppercase tracking-wider text-[#a78bfa] font-semibold">Раздел внизу · Шаг 2</span>
+                <h2 class="text-lg font-bold text-white">Вопрос: какой у тебя климат?</h2>
+              </div>
+              <button type="button" onclick="setClimateStage('zones')"
+                class="text-xs text-zinc-400 hover:text-white">← К зонам</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${choiceCards}</div>
+          </section>
+        `;
+      }
+
+      if (stage === 'picked') {
+        const zone = ZONES[state.climateZone] || ZONES.temperate_continental;
+        const countSuitable = CATALOG.filter((sp) => sp.zones.includes(zone.id)).length;
+
+        return `
+          <section id="section-climate" class="panel rounded-3xl p-4 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs uppercase tracking-wider text-[#a78bfa] font-semibold">Раздел внизу · Климат выбран</span>
+                <h2 class="text-lg font-bold text-white">${esc(zone.title)}</h2>
+              </div>
+              <button type="button" onclick="setClimateStage('pick')"
+                class="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-zinc-200 transition">
+                Сменить климат
+              </button>
+            </div>
+
+            <p class="text-sm text-zinc-300 leading-relaxed">${esc(zone.desc)}</p>
+
+            <div class="rounded-2xl bg-[#0e121b] border border-white/10 p-4 space-y-2">
+              <button type="button" onclick="toggleExtra()"
+                class="text-xs font-semibold text-[#c4b5fd] hover:underline">
+                ${state.showExtra ? 'Скрыть дополнительную информацию' : 'Показать дополнительную информацию'}
+              </button>
+              ${state.showExtra ? `<p class="text-xs text-zinc-400 leading-relaxed">${esc(zone.extra)}</p>` : ''}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span class="text-xs text-zinc-300">
+                Отметка <strong class="text-[#c4b5fd]">Подходит по климату</strong> добавлена к подходящим растениям и видам (${countSuitable} видов).
+              </span>
+              <button type="button" onclick="setClimateStage('welcome')"
+                class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-zinc-300 transition">
+                Снова открыть приветствие
+              </button>
+            </div>
+          </section>
+        `;
+      }
+
+      return `
+        <section id="section-climate" class="panel rounded-3xl p-4 sm:p-6 space-y-4">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-[#a78bfa] font-semibold">Раздел внизу · Приветствие и зоны</span>
+            <h2 class="text-lg font-bold text-white">Привет! Разберём климат и зоны</h2>
+          </div>
+          <p class="text-sm text-zinc-300 leading-relaxed">
+            Этот блок открывается с приветствия и зон: сначала смотришь, какие бывают климатические зоны, выбираешь свой вариант — и к подходящим цветам в «Сегодня» и «Каталоге» добавляется вариант «Подходит по климату».
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="setClimateStage('zones')"
+              class="px-4 py-2.5 rounded-xl bg-[#a78bfa] text-zinc-950 text-xs font-semibold hover:opacity-95 transition">
+              Посмотреть климатические зоны
+            </button>
+            <button type="button" onclick="setClimateStage('pick')"
+              class="px-4 py-2.5 rounded-xl bg-white/5 text-zinc-200 text-xs hover:bg-white/10 transition">
+              Сразу выбрать климат
+            </button>
+          </div>
         </section>
       `;
     }
 
     function render() {
-      const app = document.getElementById('app');
-      if (!app) return;
+      const root = document.getElementById('app');
+      if (!root) return;
 
-      app.innerHTML = `
-        <header class="mb-5">
-          <div class="text-xs text-[#a78bfa] font-medium">Мини кактус &amp; юань</div>
-          <h1 class="text-2xl font-bold text-white mt-0.5">Полив растений</h1>
+      root.innerHTML = `
+        <header class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs uppercase tracking-widest text-[#a78bfa] font-semibold">Мини кактус &amp; юань</div>
+            <h1 class="text-2xl font-bold text-white mt-0.5">Полив и каталог растений</h1>
+          </div>
+          <nav class="flex items-center gap-2 text-xs">
+            <a href="#section-today" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-200 transition">Сегодня</a>
+            <a href="#section-catalog" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-200 transition">Каталог</a>
+            <a href="#section-climate" class="px-3 py-1.5 rounded-xl bg-[#a78bfa]/15 text-[#c4b5fd] border border-[#a78bfa]/30 transition">Климат и зоны</a>
+          </nav>
         </header>
 
-        ${renderWaterTracker()}
+        ${renderTodaySection()}
 
-        <div class="my-6 section-divider"></div>
+        <div class="sep"></div>
 
-        ${renderClimateSection()}
+        ${renderCatalogSection()}
 
-        <div class="my-6 section-divider"></div>
+        <div class="sep"></div>
 
-        ${renderCatalog()}
+        ${renderBottomClimateSection()}
       `;
     }
 

@@ -61,7 +61,6 @@
       background-color: #0b0d12;
       color: #f4f6fb;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      overscroll-behavior-y: none;
       overflow-x: hidden;
     }
 
@@ -1177,12 +1176,13 @@
       return `
         <div class="flex gap-2">
           <div class="relative flex-1">
-            <input type="text" value="${escapeAttr(state.catalogSearch)}" oninput="setCatalogSearch(this.value)"
+            <input id="catalog-search-input" type="text" value="${escapeAttr(state.catalogSearch)}" oninput="handleCatalogSearch(this)"
               placeholder="Поиск среди ${getAllSpecies().length} видов..."
               class="w-full min-h-[46px] pl-10 pr-4 rounded-2xl bg-[#131722] glass-border text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#a78bfa]" />
             <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
             </svg>
+          </div>
           </div>
           <button onclick="openNewSpeciesModal()" class="btn-press min-h-[46px] px-3.5 rounded-2xl bg-[#1a2030] hover:bg-[#222a3e] glass-border text-xs font-bold text-[#c4b5fd] shrink-0">
             + Свой вид
@@ -1237,9 +1237,18 @@
       `;
     }
 
-    function setCatalogSearch(val) {
-      state.catalogSearch = val;
+    function handleCatalogSearch(el) {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      state.catalogSearch = el.value;
       render();
+      const input = document.getElementById('catalog-search-input');
+      if (input && document.activeElement !== input) {
+        input.focus({ preventScroll: true });
+        if (start !== null && end !== null) {
+          input.setSelectionRange(start, end);
+        }
+      }
     }
 
     function setCatalogCategory(cat) {
